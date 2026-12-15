@@ -1,0 +1,1169 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DriveX | Customer Dashboard</title>
+
+<style>
+:root {
+  --bg:#090d0b;
+  --panel:#121916;
+  --panel2:#1a241e;
+  --text:#f4f7f4;
+  --muted:#98a49b;
+  --accent:#b7f34a;
+  --border:#29352d;
+  --danger:#ff6666;
+}
+body.light {
+  --bg:#f3f6f2;
+  --panel:#ffffff;
+  --panel2:#edf2eb;
+  --text:#172019;
+  --muted:#68746b;
+  --accent:#76ad20;
+  --border:#dce5da;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  background:var(--bg);
+  color:var(--text);
+  font-family:Arial,sans-serif;
+  min-height:100vh;
+}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+button:disabled{opacity:.5;cursor:not-allowed}
+.layout{display:flex;min-height:100vh}
+.sidebar{
+  width:245px;
+  position:fixed;
+  inset:0 auto 0 0;
+  background:var(--panel);
+  border-right:1px solid var(--border);
+  padding:25px 17px;
+  display:flex;
+  flex-direction:column;
+  z-index:5;
+  overflow-y:auto;
+}
+.brand{
+  font-size:28px;
+  font-weight:900;
+  padding:5px 12px 35px;
+}
+.brand span{color:var(--accent)}
+.menu-title{
+  color:var(--muted);
+  font-size:10px;
+  letter-spacing:2px;
+  font-weight:bold;
+  padding:12px;
+}
+.nav-btn{
+  width:100%;
+  text-align:left;
+  padding:14px;
+  border:0;
+  border-radius:10px;
+  background:transparent;
+  color:var(--muted);
+  margin:3px 0;
+  font-weight:600;
+}
+.nav-btn:hover,.nav-btn.active{
+  background:var(--panel2);
+  color:var(--accent);
+}
+.nav-btn span{display:inline-block;width:28px}
+.sidebar-bottom{margin-top:auto;padding-top:20px}
+.main{
+  margin-left:245px;
+  width:calc(100% - 245px);
+  padding:28px 34px;
+}
+.topbar{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:15px;
+  margin-bottom:28px;
+}
+.topbar p{color:var(--muted);font-size:13px;margin-top:6px}
+.top-actions{display:flex;align-items:center;gap:10px}
+.icon-btn{
+  width:42px;height:42px;
+  border:1px solid var(--border);
+  background:var(--panel);
+  color:var(--text);
+  border-radius:10px;
+}
+.user-chip{
+  display:flex;align-items:center;gap:10px;
+  background:var(--panel);
+  border:1px solid var(--border);
+  padding:7px 12px;border-radius:12px;
+}
+.avatar{
+  width:34px;height:34px;border-radius:50%;
+  background:var(--accent);color:#111;
+  display:grid;place-items:center;font-weight:bold;
+}
+.user-chip small{display:block;color:var(--muted);font-size:11px}
+.page{display:none}
+.page.active{display:block}
+.welcome{
+  background:linear-gradient(115deg,#19271c,#111914 70%,#30451c);
+  border:1px solid #35472e;
+  padding:30px;border-radius:18px;
+  margin-bottom:24px;color:white;
+}
+.welcome h1{font-size:28px;margin-bottom:10px}
+.welcome p{color:#c1cbbf;line-height:1.6;font-size:14px}
+.primary-btn{
+  background:var(--accent);color:#10150b;
+  border:0;border-radius:9px;
+  padding:12px 18px;font-weight:800;
+}
+.welcome .primary-btn{margin-top:20px}
+.stats{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:16px;margin-bottom:25px;
+}
+.stat-card,.content-card{
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:14px;padding:20px;
+}
+.stat-card small{color:var(--muted)}
+.stat-card h2{font-size:27px;margin-top:12px}
+.section-heading{
+  display:flex;justify-content:space-between;
+  align-items:center;gap:12px;margin:25px 0 17px;
+}
+.section-heading p{color:var(--muted);font-size:13px;margin-top:5px}
+.car-grid{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:18px;
+}
+.car-card{
+  overflow:hidden;background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:15px;
+}
+.car-card img{
+  width:100%;height:175px;object-fit:cover;
+  background:var(--panel2);
+}
+.car-info{padding:17px}
+.car-info h3{margin-bottom:7px}
+.car-info p{color:var(--muted);font-size:13px;margin:5px 0}
+.car-price{color:var(--accent);font-weight:800;margin:13px 0}
+.card-actions{display:flex;gap:8px;margin-top:12px}
+.card-actions button{flex:1}
+.secondary-btn{
+  background:var(--panel2);color:var(--text);
+  border:1px solid var(--border);
+  border-radius:9px;padding:11px;
+}
+.search{
+  width:100%;max-width:360px;
+  padding:12px 14px;
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:9px;color:var(--text);
+}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:600px}
+th,td{
+  padding:15px 12px;text-align:left;
+  border-bottom:1px solid var(--border);
+  font-size:13px;
+}
+th{color:var(--muted);font-weight:700}
+.status{
+  display:inline-block;padding:6px 10px;
+  border-radius:20px;background:var(--panel2);
+  font-size:11px;font-weight:bold;
+}
+.status.pending{color:#e8b75b}
+.status.confirmed,.status.paid{color:var(--accent)}
+.status.cancelled,.status.rejected{color:var(--danger)}
+.status.completed{color:#71c8ff}
+.status.unavailable{color:var(--danger)}
+.form-grid{
+  display:grid;grid-template-columns:1fr 1fr;gap:14px;
+}
+.field label{
+  display:block;font-size:12px;
+  color:var(--muted);margin-bottom:7px;
+}
+.field input,.field select{
+  width:100%;padding:12px;
+  background:var(--bg);color:var(--text);
+  border:1px solid var(--border);
+  border-radius:9px;
+}
+.form-actions{display:flex;gap:10px;margin-top:20px}
+.message{
+  padding:12px;border-radius:9px;
+  margin:12px 0;font-size:13px;display:none;
+}
+.message.success{display:block;background:#20351e;color:#c7f69a}
+.message.error{display:block;background:#3a2020;color:#ffaaaa}
+.empty{
+  color:var(--muted);text-align:center;
+  padding:35px 15px;
+}
+.profile-details{
+  display:grid;grid-template-columns:1fr 1fr;gap:15px;
+}
+.detail{
+  background:var(--panel2);
+  padding:15px;border-radius:10px;
+  overflow-wrap:anywhere;
+}
+.detail small{color:var(--muted);display:block;margin-bottom:7px}
+
+/* CUSTOMER MESSAGES */
+.chat-box{
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:14px;
+  padding:20px;
+}
+.chat-messages{
+  height:400px;
+  overflow-y:auto;
+  display:flex;
+  flex-direction:column;
+  gap:14px;
+  padding:10px 0;
+}
+.chat-message{
+  max-width:75%;
+  padding:13px 16px;
+  border-radius:12px;
+  overflow-wrap:anywhere;
+  line-height:1.5;
+}
+.chat-message.customer{
+  align-self:flex-end;
+  background:var(--accent);
+  color:#10150b;
+}
+.chat-message.admin{
+  align-self:flex-start;
+  background:var(--panel2);
+  color:var(--text);
+  border:1px solid var(--border);
+}
+.chat-message small{
+  display:block;
+  margin-top:8px;
+  font-size:10px;
+  opacity:.7;
+}
+.chat-compose{
+  display:flex;
+  gap:10px;
+  margin-top:15px;
+}
+.chat-compose textarea{
+  flex:1;
+  min-width:0;
+  resize:vertical;
+  min-height:48px;
+  max-height:130px;
+  padding:13px;
+  border-radius:9px;
+  border:1px solid var(--border);
+  background:var(--bg);
+  color:var(--text);
+  font:inherit;
+}
+.mobile-menu{display:none}
+
+@media(max-width:1050px){
+  .car-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:750px){
+  .sidebar{width:75px;padding:20px 9px}
+  .brand{font-size:18px;padding:8px 4px 28px}
+  .brand span{display:none}
+  .menu-title{display:none}
+  .nav-btn{font-size:0;text-align:center;padding:14px 5px}
+  .nav-btn span{font-size:19px;width:auto}
+  .sidebar .logout-text{display:none}
+  .main{margin-left:75px;width:calc(100% - 75px);padding:20px 14px}
+  .stats{grid-template-columns:1fr}
+  .car-grid{grid-template-columns:1fr}
+  .topbar h2{font-size:18px}
+  .user-chip .user-name{display:none}
+  .profile-details,.form-grid{grid-template-columns:1fr}
+  .chat-message{max-width:90%}
+  .chat-compose{flex-direction:column}
+}
+</style>
+</head>
+
+<body>
+<div class="layout">
+
+<aside class="sidebar">
+  <div class="brand">DRIVE<span>X</span></div>
+
+  <div class="menu-title">CUSTOMER MENU</div>
+
+  <button class="nav-btn active" data-page="overview"><span>⌂</span>Overview</button>
+  <button class="nav-btn" data-page="cars"><span>🚘</span>Browse Cars</button>
+  <button class="nav-btn" data-page="bookings"><span>▣</span>My Bookings</button>
+  <button class="nav-btn" data-page="payments"><span>▤</span>My Payments</button>
+  <button class="nav-btn" data-page="messages"><span>✉</span>Messages</button>
+  <button class="nav-btn" data-page="profile"><span>♙</span>My Profile</button>
+
+  <div class="sidebar-bottom">
+    <button class="nav-btn" id="logoutBtn">
+      <span>⇥</span><span class="logout-text">Logout</span>
+    </button>
+  </div>
+</aside>
+
+<main class="main">
+
+<header class="topbar">
+  <div>
+    <h2 id="pageTitle">Overview</h2>
+    <p>Welcome to your DriveX account</p>
+  </div>
+
+  <div class="top-actions">
+    <button class="icon-btn" id="themeBtn" title="Toggle theme">☀</button>
+    <div class="user-chip">
+      <div class="avatar" id="avatar">C</div>
+      <div class="user-name">
+        <strong id="topName">Customer</strong>
+        <small>Customer Account</small>
+      </div>
+    </div>
+  </div>
+</header>
+
+<section class="page active" id="overview">
+  <div class="welcome">
+    <h1 id="welcomeName">Welcome back!</h1>
+    <p>Your journey starts here. Explore premium vehicles, manage your bookings and keep track of your rental activity.</p>
+    <button class="primary-btn" onclick="showPage('cars')">Explore Cars →</button>
+  </div>
+
+  <div class="stats">
+    <div class="stat-card">
+      <small>Total Bookings</small>
+      <h2 id="totalBookings">0</h2>
+    </div>
+    <div class="stat-card">
+      <small>Pending Bookings</small>
+      <h2 id="pendingBookings">0</h2>
+    </div>
+    <div class="stat-card">
+      <small>Available Cars</small>
+      <h2 id="availableCars">0</h2>
+    </div>
+  </div>
+
+  <div class="section-heading">
+    <div>
+      <h3>Recently Added Cars</h3>
+      <p>Explore vehicles available for your next trip.</p>
+    </div>
+    <button class="secondary-btn" onclick="showPage('cars')">View All</button>
+  </div>
+
+  <div class="car-grid" id="recentCars">
+    <div class="empty">Loading cars...</div>
+  </div>
+</section>
+
+<section class="page" id="cars">
+  <div class="section-heading">
+    <div>
+      <h3>Explore Our Fleet</h3>
+      <p>Find the right vehicle for your journey.</p>
+    </div>
+  </div>
+
+  <input class="search" id="carSearch" placeholder="Search by car name or brand...">
+  <div style="height:18px"></div>
+  <div class="car-grid" id="carsGrid">
+    <div class="empty">Loading vehicles...</div>
+  </div>
+</section>
+
+<section class="page" id="bookings">
+  <div class="section-heading">
+    <div>
+      <h3>My Bookings</h3>
+      <p>Track and manage your vehicle reservations.</p>
+    </div>
+  </div>
+
+  <div class="content-card table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Booking ID</th>
+          <th>Car</th>
+          <th>Booking Date</th>
+          <th>Status</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody id="bookingsTable">
+        <tr><td colspan="5" class="empty">Loading bookings...</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="page" id="payments">
+  <div class="section-heading">
+    <div>
+      <h3>My Payments</h3>
+      <p>View your payment records and status.</p>
+    </div>
+  </div>
+
+  <div class="content-card table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Payment ID</th>
+          <th>Amount</th>
+          <th>Method</th>
+          <th>Status</th>
+          <th>Date</th>
+        </tr>
+      </thead>
+      <tbody id="paymentsTable">
+        <tr><td colspan="5" class="empty">Loading payments...</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- CUSTOMER MESSAGES -->
+<section class="page" id="messages">
+
+  <div class="section-heading">
+    <div>
+      <h3>Messages & Support</h3>
+      <p>Chat with the DriveX support team.</p>
+    </div>
+
+    <button class="secondary-btn" id="refreshMessagesBtn">
+      ↻ Refresh
+    </button>
+  </div>
+
+  <div class="chat-box">
+
+    <div id="chatStatus" class="message"></div>
+
+    <div class="chat-messages" id="chatMessages">
+      <div class="empty">Open Messages to load your conversation.</div>
+    </div>
+
+    <form id="chatForm" class="chat-compose">
+
+      <textarea
+        id="chatInput"
+        maxlength="2000"
+        placeholder="Write your message..."
+        required
+      ></textarea>
+
+      <button
+        type="submit"
+        class="primary-btn"
+        id="sendMessageBtn"
+      >
+        Send Message
+      </button>
+
+    </form>
+
+  </div>
+</section>
+
+<section class="page" id="profile">
+  <div class="section-heading">
+    <div>
+      <h3>My Profile</h3>
+      <p>Your account information.</p>
+    </div>
+  </div>
+
+  <div class="content-card">
+    <div class="profile-details">
+      <div class="detail"><small>Full Name</small><strong id="profileName">-</strong></div>
+      <div class="detail"><small>Email Address</small><strong id="profileEmail">-</strong></div>
+      <div class="detail"><small>Phone Number</small><strong id="profilePhone">-</strong></div>
+      <div class="detail"><small>Account Role</small><strong id="profileRole">Customer</strong></div>
+    </div>
+  </div>
+</section>
+
+</main>
+</div>
+
+<div id="bookingModal" style="display:none;position:fixed;inset:0;background:#000b;z-index:20;align-items:center;justify-content:center;padding:15px">
+  <div class="content-card" style="width:100%;max-width:480px;max-height:90vh;overflow:auto">
+    <div class="section-heading" style="margin-top:0">
+      <div>
+        <h3>Reserve Your Car</h3>
+        <p id="selectedCarName">Selected vehicle</p>
+      </div>
+      <button class="icon-btn" onclick="closeBooking()">✕</button>
+    </div>
+
+    <div id="bookingMessage" class="message"></div>
+
+    <form id="bookingForm">
+      <div class="form-grid">
+        <div class="field">
+          <label>Pickup Date</label>
+          <input type="date" id="pickupDate" required>
+        </div>
+
+        <div class="field">
+          <label>Return Date</label>
+          <input type="date" id="returnDate" required>
+        </div>
+
+        <div class="field" style="grid-column:1/-1">
+          <label>Pickup Location</label>
+          <input type="text" id="pickupLocation" placeholder="Enter pickup location" required>
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="primary-btn" id="bookingSubmitBtn">Submit Booking</button>
+        <button type="button" class="secondary-btn" onclick="closeBooking()">Cancel</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+"use strict";
+
+/* API CONFIGURATION */
+const API = "http://localhost:5000/api";
+const token = localStorage.getItem("drivex-token");
+
+let user = {};
+
+try {
+  user = JSON.parse(localStorage.getItem("drivex-user") || "{}");
+} catch {
+  user = {};
+}
+
+let allCars = [];
+let myBookings = [];
+let myPayments = [];
+let selectedCar = null;
+
+const $ = id => document.getElementById(id);
+
+/* AUTHENTICATION */
+function logout() {
+  localStorage.removeItem("drivex-token");
+  localStorage.removeItem("drivex-user");
+  window.location.href = "login.html";
+}
+
+if (!token) {
+  window.location.href = "login.html";
+}
+
+$("logoutBtn").addEventListener("click", logout);
+
+/* GENERAL HELPERS */
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  })[char]);
+}
+
+function getField(object, ...names) {
+  for (const name of names) {
+    if (object && object[name] !== undefined && object[name] !== null) {
+      return object[name];
+    }
+  }
+  return null;
+}
+
+function rowsFrom(data, keys = []) {
+  if (Array.isArray(data)) return data;
+
+  for (const key of keys) {
+    if (Array.isArray(data?.[key])) return data[key];
+  }
+
+  if (Array.isArray(data?.recordset)) return data.recordset;
+  if (Array.isArray(data?.data)) return data.data;
+
+  return [];
+}
+
+function localDateString(date = new Date()) {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}
+
+function formatDate(value) {
+  if (!value) return "-";
+
+  const date = new Date(value);
+
+  if (Number.isNaN(date.getTime())) {
+    return String(value).slice(0, 10);
+  }
+
+  return date.toLocaleString("en-PK");
+}
+
+function money(value) {
+  return Number(value || 0).toLocaleString("en-PK");
+}
+
+function statusClass(value) {
+  return String(value || "pending").toLowerCase()
+    .replace(/[^a-z0-9_-]/g, "");
+}
+
+function notify(element, text, type = "success") {
+  element.textContent = text;
+  element.className = "message " + type;
+}
+
+/* API REQUEST */
+async function api(url, options = {}) {
+  const response = await fetch(API + url, {
+    ...options,
+    headers: {
+      ...(options.body ? {"Content-Type": "application/json"} : {}),
+      ...(options.headers || {}),
+      "Authorization": `Bearer ${token}`
+    }
+  });
+
+  let data;
+
+  try {
+    data = await response.json();
+  } catch {
+    data = {};
+  }
+
+  if (response.status === 401) {
+    logout();
+    throw new Error("Please login again.");
+  }
+
+  if (response.status === 403) {
+    throw new Error(data.message || "Access denied.");
+  }
+
+  if (!response.ok || data.success === false) {
+    throw new Error(data.message || "Something went wrong.");
+  }
+
+  return data;
+}
+
+/* PAGE NAVIGATION */
+function showPage(page) {
+  document.querySelectorAll(".page").forEach(section => {
+    section.classList.toggle("active", section.id === page);
+  });
+
+  document.querySelectorAll(".nav-btn[data-page]").forEach(button => {
+    button.classList.toggle("active", button.dataset.page === page);
+  });
+
+  const titles = {
+    overview: "Overview",
+    cars: "Browse Cars",
+    bookings: "My Bookings",
+    payments: "My Payments",
+    messages: "Messages",
+    profile: "My Profile"
+  };
+
+  $("pageTitle").textContent = titles[page] || "Dashboard";
+
+  if (page === "cars") loadCars();
+  if (page === "bookings") loadBookings();
+  if (page === "payments") loadPayments();
+  if (page === "messages") loadMessages();
+}
+
+document.querySelectorAll(".nav-btn[data-page]").forEach(button => {
+  button.addEventListener("click", () => showPage(button.dataset.page));
+});
+
+/* THEME */
+function setTheme(theme) {
+  document.body.classList.toggle("light", theme === "light");
+  $("themeBtn").textContent = theme === "light" ? "☾" : "☀";
+  localStorage.setItem("drivex-customer-theme", theme);
+}
+
+$("themeBtn").addEventListener("click", () => {
+  setTheme(
+    document.body.classList.contains("light") ? "dark" : "light"
+  );
+});
+
+setTheme(
+  localStorage.getItem("drivex-customer-theme") === "light"
+    ? "light" : "dark"
+);
+
+/* PROFILE */
+function setupProfile() {
+  const name = getField(user, "FullName", "fullName", "Name") || "Customer";
+  const email = getField(user, "Email", "email") || "Not provided";
+  const phone = getField(user, "Phone", "PhoneNumber", "phone") || "Not provided";
+
+  $("topName").textContent = name;
+  $("welcomeName").textContent = "Welcome back, " + name + "!";
+  $("avatar").textContent = String(name).charAt(0).toUpperCase();
+
+  $("profileName").textContent = name;
+  $("profileEmail").textContent = email;
+  $("profilePhone").textContent = phone;
+  $("profileRole").textContent = "Customer";
+}
+
+/* CAR IMAGE */
+function carImage(car) {
+  const image = getField(car, "ImageURL", "imageURL", "ImageUrl");
+  if (image) return escapeHTML(image);
+  return "https://placehold.co/600x350/17221b/b7f34a?text=DriveX";
+}
+
+/* RENDER CARS */
+function renderCars(cars, container) {
+  if (!container) return;
+
+  if (!cars.length) {
+    container.innerHTML = '<div class="empty">No vehicles found.</div>';
+    return;
+  }
+
+  container.innerHTML = cars.map(car => {
+    const id = getField(car, "CarID", "carID", "id");
+    const name = getField(car, "CarName", "carName") || "Vehicle";
+    const brand = getField(car, "Brand", "brand") || "";
+    const rate = Number(getField(car, "DailyRate", "dailyRate") || 0);
+    const year = getField(car, "ModelYear", "modelYear") || "";
+    const fuel = getField(car, "FuelType", "fuelType") || "N/A";
+    const transmission = getField(car, "Transmission", "transmission") || "N/A";
+    const seats = getField(car, "Seats", "seats") || "N/A";
+
+    const rawStatus = getField(
+      car, "AvailabilityStatus", "availabilityStatus"
+    ) || "Available";
+
+    const available = String(rawStatus).toLowerCase() === "available";
+    const safeId = Number(id);
+
+    return `
+      <article class="car-card">
+        <img src="${carImage(car)}" alt="${escapeHTML(name)}"
+          onerror="this.onerror=null;this.src='https://placehold.co/600x350/17221b/b7f34a?text=DriveX'">
+
+        <div class="car-info">
+          <h3>${escapeHTML(brand)} ${escapeHTML(name)}</h3>
+          <p>${escapeHTML(year)} · ${escapeHTML(fuel)} · ${escapeHTML(transmission)}</p>
+          <p>${escapeHTML(seats)} Seats</p>
+
+          <div class="car-price">Rs. ${money(rate)} / day</div>
+
+          <p>
+            <span class="status ${available ? "confirmed" : "unavailable"}">
+              ${available ? "Available" : escapeHTML(rawStatus)}
+            </span>
+          </p>
+
+          <div class="card-actions">
+            <button class="primary-btn"
+              ${available && Number.isFinite(safeId)
+                ? `onclick="openBooking(${safeId})"` : "disabled"}>
+              ${available ? "Book Now" : "Unavailable"}
+            </button>
+          </div>
+        </div>
+      </article>
+    `;
+  }).join("");
+}
+
+/* LOAD CARS */
+async function loadCars() {
+  $("carsGrid").innerHTML = '<div class="empty">Loading vehicles...</div>';
+
+  try {
+    const data = await api("/cars");
+    allCars = rowsFrom(data, ["cars", "data"]);
+
+    const available = allCars.filter(car =>
+      String(getField(car, "AvailabilityStatus", "availabilityStatus") || "")
+        .toLowerCase() === "available"
+    );
+
+    $("availableCars").textContent = available.length;
+
+    renderCars(allCars, $("carsGrid"));
+    renderCars(allCars.slice(0, 3), $("recentCars"));
+
+  } catch (error) {
+    $("carsGrid").innerHTML =
+      `<div class="empty">${escapeHTML(error.message)}</div>`;
+    $("recentCars").innerHTML =
+      `<div class="empty">${escapeHTML(error.message)}</div>`;
+  }
+}
+
+/* CAR SEARCH */
+$("carSearch").addEventListener("input", event => {
+  const searchText = event.target.value.trim().toLowerCase();
+
+  const filtered = allCars.filter(car => {
+    const name = String(getField(car, "CarName", "carName") || "").toLowerCase();
+    const brand = String(getField(car, "Brand", "brand") || "").toLowerCase();
+    return name.includes(searchText) || brand.includes(searchText);
+  });
+
+  renderCars(filtered, $("carsGrid"));
+});
+
+/* BOOKING MODAL */
+function openBooking(id) {
+  selectedCar = allCars.find(car =>
+    Number(getField(car, "CarID", "carID", "id")) === Number(id)
+  );
+
+  if (!selectedCar) {
+    alert("Vehicle not found.");
+    return;
+  }
+
+  const status = getField(
+    selectedCar, "AvailabilityStatus", "availabilityStatus"
+  ) || "Available";
+
+  if (String(status).toLowerCase() !== "available") {
+    alert("This vehicle is currently unavailable.");
+    return;
+  }
+
+  $("selectedCarName").textContent =
+    (getField(selectedCar, "Brand", "brand") || "") + " " +
+    (getField(selectedCar, "CarName", "carName") || "Vehicle");
+
+  $("bookingMessage").className = "message";
+  $("bookingForm").reset();
+
+  const today = localDateString();
+  $("pickupDate").min = today;
+  $("returnDate").min = today;
+
+  $("bookingModal").style.display = "flex";
+}
+
+function closeBooking() {
+  $("bookingModal").style.display = "none";
+  selectedCar = null;
+  $("bookingForm").reset();
+}
+
+$("pickupDate").addEventListener("change", () => {
+  const pickup = $("pickupDate").value;
+  $("returnDate").min = pickup;
+
+  if ($("returnDate").value && $("returnDate").value <= pickup) {
+    $("returnDate").value = "";
+  }
+});
+
+/* SUBMIT BOOKING */
+$("bookingForm").addEventListener("submit", async event => {
+  event.preventDefault();
+  if (!selectedCar) return;
+
+  const pickup = $("pickupDate").value;
+  const returning = $("returnDate").value;
+  const location = $("pickupLocation").value.trim();
+
+  if (!pickup || !returning || !location) {
+    notify($("bookingMessage"), "Complete all fields.", "error");
+    return;
+  }
+
+  if (pickup < localDateString()) {
+    notify($("bookingMessage"), "Pickup date cannot be in the past.", "error");
+    return;
+  }
+
+  if (returning <= pickup) {
+    notify($("bookingMessage"), "Return date must be after pickup date.", "error");
+    return;
+  }
+
+  const button = $("bookingSubmitBtn");
+  button.disabled = true;
+  button.textContent = "Submitting...";
+
+  try {
+    await api("/bookings", {
+      method: "POST",
+      body: JSON.stringify({
+        CarID: getField(selectedCar, "CarID", "carID", "id"),
+        PickupDate: pickup,
+        ReturnDate: returning,
+        PickupLocation: location
+      })
+    });
+
+    notify($("bookingMessage"), "Booking submitted successfully.", "success");
+    await loadBookings();
+
+    setTimeout(closeBooking, 1200);
+
+  } catch (error) {
+    notify($("bookingMessage"), error.message, "error");
+  } finally {
+    button.disabled = false;
+    button.textContent = "Submit Booking";
+  }
+});
+
+/* LOAD BOOKINGS */
+async function loadBookings() {
+  const tbody = $("bookingsTable");
+  tbody.innerHTML = '<tr><td colspan="5" class="empty">Loading bookings...</td></tr>';
+
+  try {
+    const data = await api("/bookings");
+    myBookings = rowsFrom(data, ["bookings", "data"]);
+
+    $("totalBookings").textContent = myBookings.length;
+
+    $("pendingBookings").textContent = myBookings.filter(item =>
+      String(getField(item, "BookingStatus", "Status", "bookingStatus") || "")
+        .toLowerCase() === "pending"
+    ).length;
+
+    if (!myBookings.length) {
+      tbody.innerHTML = '<tr><td colspan="5" class="empty">You have no bookings yet.</td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = myBookings.map(item => {
+      const id = getField(item, "BookingID", "bookingID", "id");
+      const status = getField(item, "BookingStatus", "Status", "bookingStatus") || "Pending";
+      const car = getField(item, "CarName", "carName") || "Vehicle";
+      const bookingDate = getField(item, "BookingDate", "CreatedAt", "PickupDate");
+
+      const canCancel = ["pending", "confirmed"].includes(String(status).toLowerCase());
+
+      return `
+        <tr>
+          <td>#${escapeHTML(id)}</td>
+          <td>${escapeHTML(car)}</td>
+          <td>${escapeHTML(formatDate(bookingDate))}</td>
+          <td><span class="status ${statusClass(status)}">${escapeHTML(status)}</span></td>
+          <td>
+            ${canCancel
+              ? `<button class="secondary-btn" onclick="cancelBooking(${Number(id)})">Cancel</button>`
+              : "-"}
+          </td>
+        </tr>
+      `;
+    }).join("");
+
+  } catch (error) {
+    tbody.innerHTML = `<tr><td colspan="5" class="empty">${escapeHTML(error.message)}</td></tr>`;
+  }
+}
+
+/* CANCEL BOOKING */
+async function cancelBooking(id) {
+  if (!confirm("Are you sure you want to cancel this booking?")) return;
+
+  try {
+    await api("/bookings/" + id + "/cancel", { method: "PATCH" });
+    await loadBookings();
+    alert("Booking cancelled successfully.");
+  } catch (error) {
+    alert(error.message);
+  }
+}
+
+/* LOAD PAYMENTS */
+async function loadPayments() {
+  const tbody = $("paymentsTable");
+  tbody.innerHTML = '<tr><td colspan="5" class="empty">Loading payments...</td></tr>';
+
+  try {
+    const data = await api("/payments");
+    myPayments = rowsFrom(data, ["payments", "data"]);
+
+    if (!myPayments.length) {
+      tbody.innerHTML = '<tr><td colspan="5" class="empty">No payment records found.</td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = myPayments.map(item => {
+      const id = getField(item, "PaymentID", "paymentID", "id");
+      const amount = Number(getField(item, "Amount", "PaymentAmount", "amount") || 0);
+      const method = getField(item, "PaymentMethod", "Method", "paymentMethod") || "N/A";
+      const status = getField(item, "PaymentStatus", "Status", "paymentStatus") || "Pending";
+      const date = getField(item, "PaymentDate", "CreatedAt", "paymentDate");
+
+      return `
+        <tr>
+          <td>#${escapeHTML(id)}</td>
+          <td>Rs. ${money(amount)}</td>
+          <td>${escapeHTML(method)}</td>
+          <td><span class="status ${statusClass(status)}">${escapeHTML(status)}</span></td>
+          <td>${escapeHTML(formatDate(date))}</td>
+        </tr>
+      `;
+    }).join("");
+
+  } catch (error) {
+    tbody.innerHTML = `<tr><td colspan="5" class="empty">${escapeHTML(error.message)}</td></tr>`;
+  }
+}
+
+/* =========================
+   CUSTOMER MESSAGES
+========================= */
+
+async function loadMessages() {
+  const container = $("chatMessages");
+  container.innerHTML = '<div class="empty">Loading conversation...</div>';
+
+  try {
+    const data = await api("/messages/chat/my");
+    const messages = rowsFrom(data, ["messages", "data"]);
+
+    if (!messages.length) {
+      container.innerHTML =
+        '<div class="empty">No messages yet. Send a message to contact DriveX support.</div>';
+      return;
+    }
+
+    container.innerHTML = messages.map(item => {
+      const sender = String(
+        getField(item, "SenderRole", "senderRole") || ""
+      ).toLowerCase();
+
+      const isCustomer = sender === "customer";
+
+      const text = getField(item, "MessageText", "messageText") || "";
+      const date = getField(item, "CreatedAt", "createdAt");
+
+      return `
+        <div class="chat-message ${isCustomer ? "customer" : "admin"}">
+          <div>${escapeHTML(text)}</div>
+          <small>
+            ${isCustomer ? "You" : "DriveX Support"}
+            · ${escapeHTML(formatDate(date))}
+          </small>
+        </div>
+      `;
+    }).join("");
+
+    container.scrollTop = container.scrollHeight;
+
+    $("chatStatus").className = "message";
+
+  } catch (error) {
+    container.innerHTML =
+      `<div class="empty">${escapeHTML(error.message)}</div>`;
+  }
+}
+
+/* SEND CUSTOMER MESSAGE */
+$("chatForm").addEventListener("submit", async event => {
+  event.preventDefault();
+
+  const input = $("chatInput");
+  const button = $("sendMessageBtn");
+  const MessageText = input.value.trim();
+
+  if (!MessageText) return;
+
+  button.disabled = true;
+  button.textContent = "Sending...";
+
+  try {
+    await api("/messages/chat/send", {
+      method: "POST",
+      body: JSON.stringify({ MessageText })
+    });
+
+    input.value = "";
+
+    notify(
+      $("chatStatus"),
+      "Message sent successfully!",
+      "success"
+    );
+
+    await loadMessages();
+
+  } catch (error) {
+    notify($("chatStatus"), error.message, "error");
+
+  } finally {
+    button.disabled = false;
+    button.textContent = "Send Message";
+  }
+});
+
+/* REFRESH MESSAGES */
+$("refreshMessagesBtn").addEventListener("click", loadMessages);
+
+/* INITIALIZE DASHBOARD */
+async function initializeDashboard() {
+  setupProfile();
+
+  await Promise.allSettled([
+    loadCars(),
+    loadBookings()
+  ]);
+}
+
+initializeDashboard();
+
+</script>
+</body>
+</html>

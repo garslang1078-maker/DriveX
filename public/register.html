@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DriveX | Create Account</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', sans-serif;
+}
+
+body {
+    min-height: 100vh;
+    background: #080a09;
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 25px;
+}
+
+.container {
+    width: 100%;
+    max-width: 1050px;
+    min-height: 650px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    background: #111512;
+    border: 1px solid #252c27;
+    border-radius: 22px;
+    overflow: hidden;
+    box-shadow: 0 25px 80px rgba(0,0,0,.5);
+}
+
+.left {
+    padding: 55px 45px;
+    background:
+    linear-gradient(180deg, rgba(0,0,0,.15), #080a09),
+    url('https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=1100&q=85')
+    center/cover;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+.logo {
+    font-size: 32px;
+    font-weight: 900;
+    letter-spacing: 2px;
+}
+
+.logo span {
+    color: #a6ff4d;
+}
+
+.left-content h1 {
+    font-size: 43px;
+    line-height: 1.15;
+    margin-bottom: 18px;
+}
+
+.left-content p {
+    color: #d0d0d0;
+    line-height: 1.7;
+}
+
+.left-footer {
+    color: #bcbcbc;
+    font-size: 13px;
+}
+
+.right {
+    padding: 45px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.heading {
+    margin-bottom: 28px;
+}
+
+.heading h2 {
+    font-size: 30px;
+    margin-bottom: 8px;
+}
+
+.heading p {
+    color: #929a94;
+    font-size: 14px;
+}
+
+.heading span {
+    color: #a6ff4d;
+}
+
+.input-group {
+    margin-bottom: 17px;
+}
+
+.input-group label {
+    display: block;
+    font-size: 13px;
+    margin-bottom: 8px;
+    color: #d7ddd8;
+}
+
+.input-group input {
+    width: 100%;
+    padding: 14px 15px;
+    background: #1a201c;
+    border: 1px solid #303a33;
+    border-radius: 9px;
+    color: white;
+    outline: none;
+    font-size: 14px;
+    transition: .3s;
+}
+
+.input-group input:focus {
+    border-color: #a6ff4d;
+    box-shadow: 0 0 0 3px rgba(166,255,77,.08);
+}
+
+.input-group input::placeholder {
+    color: #707a72;
+}
+
+.password-box {
+    position: relative;
+}
+
+.password-box input {
+    padding-right: 65px;
+}
+
+.toggle {
+    position: absolute;
+    right: 13px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #a6ff4d;
+    cursor: pointer;
+    font-size: 12px;
+    background: none;
+    border: none;
+}
+
+.terms {
+    display: flex;
+    gap: 9px;
+    align-items: flex-start;
+    font-size: 12px;
+    color: #aeb6b0;
+    margin: 7px 0 20px;
+    line-height: 1.5;
+}
+
+.terms input {
+    accent-color: #a6ff4d;
+    margin-top: 3px;
+}
+
+.terms a, .login a {
+    color: #a6ff4d;
+    text-decoration: none;
+}
+
+.submit-btn {
+    width: 100%;
+    padding: 15px;
+    background: #a6ff4d;
+    color: #101510;
+    border: none;
+    border-radius: 9px;
+    font-size: 15px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: .3s;
+}
+
+.submit-btn:hover {
+    background: #c0ff80;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(166,255,77,.18);
+}
+
+.submit-btn:disabled {
+    opacity: .6;
+    cursor: not-allowed;
+    transform: none;
+}
+
+.message {
+    display: none;
+    margin-top: 15px;
+    padding: 12px;
+    border-radius: 8px;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.message.success {
+    display: block;
+    background: #18301a;
+    color: #a6ff4d;
+}
+
+.message.error {
+    display: block;
+    background: #351919;
+    color: #ff9999;
+}
+
+.login {
+    text-align: center;
+    color: #aeb6b0;
+    margin-top: 22px;
+    font-size: 13px;
+}
+
+@media(max-width: 800px) {
+    .container {
+        grid-template-columns: 1fr;
+        max-width: 520px;
+    }
+
+    .left {
+        min-height: 230px;
+        padding: 25px;
+    }
+
+    .left-content h1 {
+        font-size: 29px;
+        margin-top: 45px;
+    }
+
+    .left-footer {
+        display: none;
+    }
+
+    .right {
+        padding: 30px 23px;
+    }
+}
+
+@media(max-width: 400px) {
+    body {
+        padding: 10px;
+    }
+
+    .right {
+        padding: 25px 17px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <section class="left">
+        <div class="logo">DRIVE<span>X</span></div>
+
+        <div class="left-content">
+            <h1>Drive Your<br>Next Journey.</h1>
+            <p>
+                Experience premium car rentals.
+                Create your account and discover
+                a better way to travel.
+            </p>
+        </div>
+
+        <div class="left-footer">
+            PREMIUM CAR RENTAL EXPERIENCE
+        </div>
+    </section>
+
+    <section class="right">
+
+        <div class="heading">
+            <h2>Create Account</h2>
+            <p>Join <span>DriveX</span> and start your journey.</p>
+        </div>
+
+        <form id="registerForm">
+
+            <div class="input-group">
+                <label for="fullName">Full Name</label>
+                <input type="text" id="fullName"
+                placeholder="Enter your full name" required>
+            </div>
+
+            <div class="input-group">
+                <label for="email">Email Address</label>
+                <input type="email" id="email"
+                placeholder="Enter your email" required>
+            </div>
+
+            <div class="input-group">
+                <label for="phone">Phone Number</label>
+                <input type="tel" id="phone"
+                placeholder="03XXXXXXXXX">
+            </div>
+
+            <div class="input-group">
+                <label for="password">Password</label>
+                <div class="password-box">
+                    <input type="password" id="password"
+                    placeholder="Minimum 8 characters"
+                    minlength="8" required>
+                    <button type="button" class="toggle"
+                    onclick="togglePassword('password', this)">
+                    SHOW
+                    </button>
+                </div>
+            </div>
+
+            <div class="input-group">
+                <label for="confirmPassword">Confirm Password</label>
+                <div class="password-box">
+                    <input type="password" id="confirmPassword"
+                    placeholder="Confirm your password" required>
+                    <button type="button" class="toggle"
+                    onclick="togglePassword('confirmPassword', this)">
+                    SHOW
+                    </button>
+                </div>
+            </div>
+
+            <div class="terms">
+                <input type="checkbox" id="terms" required>
+                <label for="terms">
+                    I agree to the DriveX Terms & Conditions.
+                </label>
+            </div>
+
+            <button type="submit" class="submit-btn" id="submitBtn">
+                CREATE ACCOUNT →
+            </button>
+
+            <div id="message" class="message"></div>
+
+        </form>
+
+        <div class="login">
+            Already have an account?
+            <a href="login.html">Login</a>
+        </div>
+
+    </section>
+</div>
+
+<script>
+const API_URL = "http://localhost:5000/api/auth/register";
+
+function togglePassword(id, button) {
+    const field = document.getElementById(id);
+
+    if (field.type === "password") {
+        field.type = "text";
+        button.textContent = "HIDE";
+    } else {
+        field.type = "password";
+        button.textContent = "SHOW";
+    }
+}
+
+const form = document.getElementById("registerForm");
+const message = document.getElementById("message");
+const submitBtn = document.getElementById("submitBtn");
+
+form.addEventListener("submit", async function(e) {
+    e.preventDefault();
+
+    const FullName = document.getElementById("fullName").value.trim();
+    const Email = document.getElementById("email").value.trim();
+    const Phone = document.getElementById("phone").value.trim();
+    const Password = document.getElementById("password").value;
+    const ConfirmPassword = document.getElementById("confirmPassword").value;
+
+    message.className = "message";
+    message.textContent = "";
+
+    if (Password.length < 8) {
+        showMessage("Password must contain at least 8 characters.", "error");
+        return;
+    }
+
+    if (Password !== ConfirmPassword) {
+        showMessage("Passwords do not match.", "error");
+        return;
+    }
+
+    submitBtn.disabled = true;
+    submitBtn.textContent = "CREATING ACCOUNT...";
+
+    try {
+        const response = await fetch(API_URL, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                FullName,
+                Email,
+                Password,
+                Phone
+            })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.message || "Registration failed.");
+        }
+
+        showMessage(
+            "Account created successfully! You can now login.",
+            "success"
+        );
+
+        form.reset();
+
+    } catch (error) {
+        showMessage(
+            error.message || "Unable to connect to server.",
+            "error"
+        );
+    } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = "CREATE ACCOUNT →";
+    }
+});
+
+function showMessage(text, type) {
+    message.textContent = text;
+    message.className = "message " + type;
+}
+</script>
+
+</body>
+</html>

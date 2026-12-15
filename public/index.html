@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DriveX | Premium Car Rental</title>
+    <meta name="description" content="DriveX - Find and rent your perfect car with ease.">
+
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+
+    <!-- NAVBAR -->
+    <header>
+        <nav class="navbar">
+            <a href="index.html" class="logo">Drive<span>X</span></a>
+
+            <ul class="nav-links">
+                <li><a href="#home">Home</a></li>
+                <li><a href="#cars">Our Cars</a></li>
+                <li><a href="#about">About</a></li>
+                <li><a href="#contact">Contact</a></li>
+            </ul>
+
+           <div class="nav-buttons">
+
+    <button id="themeToggle" class="theme-toggle"
+        aria-label="Switch theme">
+        ☀️
+    </button>
+
+    <a href="login.html" class="login-btn">Login</a>
+    <a href="register.html" class="register-btn">Sign Up</a>
+
+</div>
+        </nav>
+    </header>
+
+    <!-- HERO SECTION -->
+    <section class="hero" id="home">
+
+        <div class="hero-content">
+            <p class="tagline">PREMIUM CAR RENTAL EXPERIENCE</p>
+
+            <h1>Find Your Perfect<br>
+                <span>Drive Today.</span>
+            </h1>
+
+            <p class="hero-description">
+                Discover premium cars, enjoy flexible bookings
+                and experience a better way to travel with DriveX.
+            </p>
+
+            <div class="hero-buttons">
+                <a href="#cars" class="primary-btn">Explore Cars</a>
+                <a href="#about" class="secondary-btn">Learn More</a>
+            </div>
+
+            <div class="hero-stats">
+                <div>
+                    <h3>50+</h3>
+                    <p>Premium Cars</p>
+                </div>
+
+                <div>
+                    <h3>100+</h3>
+                    <p>Happy Customers</p>
+                </div>
+
+                <div>
+                    <h3>24/7</h3>
+                    <p>Customer Support</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="hero-image">
+            <img src="https://www.techtravelsolution.com/superadmin/uploads/gallery/car-rental-reservation-system-with-tech-travel-solution-20250815033037.png" alt="Premium rental car">
+        </div>
+
+    </section>
+
+    <!-- SEARCH SECTION -->
+    <section class="search-section">
+        <div class="search-box">
+
+            <div class="search-field">
+                <label>Pickup Location</label>
+                <input type="text" id="pickupLocation"
+                    placeholder="Enter your location">
+            </div>
+
+            <div class="search-field">
+                <label>Pickup Date</label>
+                <input type="date" id="pickupDate">
+            </div>
+
+            <div class="search-field">
+                <label>Return Date</label>
+                <input type="date" id="returnDate">
+            </div>
+
+            <button class="search-btn" onclick="searchCars()">
+                Search Cars
+            </button>
+
+        </div>
+    </section>
+
+    <!-- CARS SECTION -->
+    <section class="cars-section" id="cars">
+
+        <div class="section-heading">
+            <p>OUR COLLECTION</p>
+            <h2>Explore Our <span>Premium Cars</span></h2>
+            <p>Choose the perfect vehicle for your next journey.</p>
+        </div>
+
+        <div class="car-grid" id="carGrid">
+
+            <!-- Cars will load from API using JavaScript -->
+
+        </div>
+
+    </section>
+
+    <!-- ABOUT SECTION -->
+    <section class="about-section" id="about">
+
+        <div class="about-content">
+            <p class="tagline">WHY CHOOSE DRIVEX</p>
+
+            <h2>Driving Made Simple.<br>
+                <span>Travel Made Better.</span>
+            </h2>
+
+            <p>
+                DriveX provides a simple and reliable car rental
+                experience. Browse available vehicles, book your
+                preferred car and manage your reservations easily.
+            </p>
+
+            <a href="#cars" class="primary-btn">Discover Cars</a>
+        </div>
+
+    </section>
+
+    <!-- CONTACT SECTION -->
+    <section class="contact-section" id="contact">
+
+        <div class="section-heading">
+            <p>GET IN TOUCH</p>
+            <h2>Contact <span>DriveX</span></h2>
+        </div>
+
+        <form id="contactForm">
+
+            <input type="text" id="contactName"
+                placeholder="Your Full Name" required>
+
+            <input type="email" id="contactEmail"
+                placeholder="Your Email Address" required>
+
+            <input type="text" id="contactSubject"
+                placeholder="Subject">
+
+            <textarea id="contactMessage"
+                placeholder="Write your message..." required></textarea>
+
+            <button type="submit" class="primary-btn">
+                Send Message
+            </button>
+
+        </form>
+
+        <p id="contactResult"></p>
+
+    </section>
+
+    <!-- FOOTER -->
+    <footer>
+        <a href="#" class="logo">Drive<span>X</span></a>
+
+        <p>
+            © 2026 DriveX. All Rights Reserved.
+        </p>
+
+        <p>Premium Car Rental Management System</p>
+    </footer>
+
+    <script src="js/script.js"></script>
+
+</body>
+</html>

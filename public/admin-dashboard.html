@@ -1,0 +1,488 @@
+from pathlib import Path
+
+html = r'''<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DriveX | Premium Admin Panel</title>
+<style>
+:root{--bg:#080b0a;--panel:#111715;--panel2:#19221e;--text:#f5f7f6;--muted:#929d97;--green:#b6ff35;--border:#26312b;--danger:#ff6262;--shadow:0 12px 35px rgba(0,0,0,.18)}
+body.light{--bg:#f2f5f2;--panel:#fff;--panel2:#edf2ed;--text:#172019;--muted:#68736b;--green:#80c900;--border:#dce5dc;--shadow:0 12px 35px rgba(0,0,0,.06)}
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
+html,body{width:100%;min-height:100%;overflow-x:hidden}
+body{background:var(--bg);color:var(--text);min-height:100vh;transition:.25s}
+button,input,select,textarea{font:inherit}button{cursor:pointer}
+.layout{display:flex;min-height:100vh}
+.sidebar{width:255px;background:var(--panel);border-right:1px solid var(--border);padding:28px 18px;position:fixed;inset:0 auto 0 0;z-index:10;overflow-y:auto}
+.logo{font-size:27px;font-weight:900;letter-spacing:2px;margin-bottom:40px}.logo span{color:var(--green)}
+.admin-info{background:var(--panel2);padding:15px;border-radius:12px;margin-bottom:28px}.admin-info h3{font-size:14px;margin-bottom:5px}.admin-info p{font-size:12px;color:var(--muted)}
+.menu-title{font-size:11px;color:var(--muted);letter-spacing:2px;margin:22px 10px 12px}
+nav{display:grid;gap:6px}
+.nav-item{display:flex;align-items:center;gap:12px;padding:14px;color:var(--muted);text-decoration:none;border-radius:9px;font-size:14px;cursor:pointer;border:0;background:transparent;text-align:left;width:100%}
+.nav-item:hover,.nav-item.active{background:var(--panel2);color:var(--green)}
+.sidebar{
+    display:flex;
+    flex-direction:column;
+    overflow-y:auto;
+    padding-bottom:20px;
+}
+
+nav{
+    display:grid;
+    gap:6px;
+}
+
+.logout{
+    position:static;
+    width:100%;
+    margin-top:auto;
+    flex-shrink:0;
+    border:1px solid #713333;
+    color:var(--danger);
+    background:transparent;
+    padding:13px;
+    border-radius:9px;
+}
+
+.logout:hover{
+    background:#713333;
+    color:white;
+}
+.logout:hover{background:#713333;color:white}
+.main{margin-left:255px;width:calc(100% - 255px);padding:30px}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:30px}.topbar h1{font-size:27px}.topbar p{color:var(--muted);font-size:13px;margin-top:7px}
+.top-actions{display:flex;gap:10px;flex-wrap:wrap}
+.btn{padding:11px 16px;border:1px solid var(--border);border-radius:9px;background:var(--panel);color:var(--text);font-weight:600}
+.btn-primary{background:var(--green);color:#101510;border-color:var(--green)}.btn-danger{background:#8d2929;color:white;border-color:#8d2929}.btn:hover{filter:brightness(1.12)}
+.welcome{background:linear-gradient(110deg,#17251b,#101512);border:1px solid #344c2b;padding:27px;border-radius:17px;margin-bottom:28px}
+body.light .welcome{background:#e9f5dc;border-color:#c5dfa5}
+.welcome h2{font-size:23px;margin-bottom:9px}.welcome h2 span{color:var(--green)}.welcome p{color:var(--muted);font-size:14px}
+.heading{font-size:19px;margin-bottom:17px}.message{padding:13px;border-radius:9px;background:var(--panel2);color:var(--muted);font-size:13px;margin:15px 0}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:17px;margin-bottom:30px}
+.stat-card,.info-card{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:21px;box-shadow:var(--shadow)}
+.stat-card{transition:.2s}.stat-card:hover{transform:translateY(-3px);border-color:var(--green)}
+.stat-icon{font-size:25px;margin-bottom:15px}.stat-card p{color:var(--muted);font-size:13px;margin-bottom:10px}.stat-card h2{font-size:27px;color:var(--green);overflow-wrap:anywhere}
+.bottom-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.info-row{display:flex;justify-content:space-between;gap:12px;padding:15px 0;border-bottom:1px solid var(--border);font-size:14px}.info-row:last-child{border:0}.info-row span{color:var(--muted)}.status{color:var(--green)}
+.page{display:none}.page.active{display:block}
+.toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.search{background:var(--panel2);color:var(--text);border:1px solid var(--border);padding:12px 14px;border-radius:9px;min-width:220px;outline:none}
+.table-wrap{overflow-x:auto;margin-top:18px}table{width:100%;border-collapse:collapse;min-width:720px}
+th,td{padding:14px;text-align:left;border-bottom:1px solid var(--border);font-size:13px}th{color:var(--green);font-size:12px;text-transform:uppercase;letter-spacing:.5px}td{color:var(--text)}
+.car-thumb{width:75px;height:48px;object-fit:cover;border-radius:7px;background:var(--panel2)}
+.actions{display:flex;gap:6px;flex-wrap:wrap}.actions button{padding:8px 10px;border:0;border-radius:7px}
+.edit-btn{background:var(--green);color:#101510}.delete-btn{background:#8d2929;color:white}
+.form-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-top:18px}
+.field{display:flex;flex-direction:column;gap:7px}.field label{font-size:12px;color:var(--muted)}
+.field input,.field textarea,.field select{width:100%;padding:13px;border:1px solid var(--border);border-radius:9px;background:var(--panel2);color:var(--text);outline:none}
+.field input:focus,.field textarea:focus,.field select:focus{border-color:var(--green)}
+.field textarea{min-height:85px;resize:vertical}.form-actions{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}.full{grid-column:1/-1}
+.empty{padding:25px;text-align:center;color:var(--muted)}#carFormCard{margin-bottom:20px}#formTitle{margin-bottom:5px}
+.small-note{font-size:12px;color:var(--muted);margin-top:10px}
+.status-badge{display:inline-block;padding:6px 9px;border-radius:20px;background:var(--panel2);font-size:11px;font-weight:bold}
+.status-pending{color:#ffc857}.status-confirmed{color:var(--green)}.status-cancelled{color:var(--danger)}.status-completed{color:#67c9ff}
+[hidden]{display:none!important}
+@media(max-width:1100px){.stats{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:700px){
+ .layout{display:block}
+ .sidebar{width:100%;height:auto;min-height:0;position:relative;padding:16px;overflow:visible}
+ .logo{margin-bottom:15px}
+ .admin-info,.menu-title{display:none}
+ nav{display:flex;flex-wrap:wrap;overflow:visible;gap:5px}
+ .nav-item{white-space:nowrap;width:auto;padding:11px}
+ .logout{display:block;position:static;width:100%;margin-top:14px}
+ .main{margin:0;width:100%;padding:18px}
+ .topbar{align-items:flex-start;flex-direction:column}
+ .topbar h1{font-size:21px}
+ .stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .stat-card{padding:15px}.stat-card h2{font-size:22px}
+ .bottom-grid,.form-grid{grid-template-columns:1fr}
+ .full{grid-column:auto}.search{width:100%;min-width:0}
+}
+</style>
+</head>
+<body>
+<div class="layout">
+<aside class="sidebar">
+    <div class="logo">DRIVE<span>X</span></div>
+    <div class="admin-info"><h3 id="adminName">DriveX Admin</h3><p>Administrator Account</p></div>
+    <div class="menu-title">MAIN MENU</div>
+    <nav>
+        <button class="nav-item active" data-page="dashboard">📊 Dashboard</button>
+        <button class="nav-item" data-page="cars">🚘 Cars</button>
+        <button class="nav-item" data-page="customers">👥 Customers</button>
+        <button class="nav-item" data-page="bookings">📅 Bookings</button>
+        <button class="nav-item" data-page="payments">💳 Payments</button>
+        <button class="nav-item" data-page="reviews">⭐ Reviews</button>
+        <button class="nav-item" data-page="messages">✉️ Messages</button>
+    </nav>
+    <button class="logout" id="logoutBtn">↪ Logout</button>
+</aside>
+
+<main class="main">
+<header class="topbar">
+    <div><h1 id="pageTitle">Admin Dashboard</h1><p id="pageSubtitle">Manage your DriveX rental business.</p></div>
+    <div class="top-actions"><button class="btn" id="themeBtn">☀️ / ☾ Theme</button><button class="btn" id="refreshBtn">↻ Refresh</button></div>
+</header>
+
+<section class="page active" id="dashboardPage">
+    <div class="welcome"><h2>Welcome Back, <span id="welcomeName">Admin</span>!</h2><p>Here is what's happening with your DriveX business today.</p></div>
+    <h3 class="heading">Business Overview</h3>
+    <div id="dashboardMessage" class="message">Loading dashboard statistics...</div>
+    <section class="stats">
+        <div class="stat-card"><div class="stat-icon">👥</div><p>Total Users</p><h2 id="totalUsers">--</h2></div>
+        <div class="stat-card"><div class="stat-icon">🚘</div><p>Total Cars</p><h2 id="totalCars">--</h2></div>
+        <div class="stat-card"><div class="stat-icon">✅</div><p>Available Cars</p><h2 id="availableCars">--</h2></div>
+        <div class="stat-card"><div class="stat-icon">📅</div><p>Total Bookings</p><h2 id="totalBookings">--</h2></div>
+        <div class="stat-card"><div class="stat-icon">⏳</div><p>Pending Bookings</p><h2 id="pendingBookings">--</h2></div>
+        <div class="stat-card"><div class="stat-icon">✔️</div><p>Confirmed Bookings</p><h2 id="confirmedBookings">--</h2></div>
+        <div class="stat-card"><div class="stat-icon">💳</div><p>Total Payments</p><h2 id="totalPayments">--</h2></div>
+        <div class="stat-card"><div class="stat-icon">💰</div><p>Total Revenue</p><h2 id="totalRevenue">--</h2></div>
+        <div class="stat-card"><div class="stat-icon">⌛</div><p>Pending Payments</p><h2 id="pendingPayments">--</h2></div>
+        <div class="stat-card"><div class="stat-icon">⭐</div><p>Total Reviews</p><h2 id="totalReviews">--</h2></div>
+        <div class="stat-card"><div class="stat-icon">✉️</div><p>Total Messages</p><h2 id="totalMessages">--</h2></div>
+    </section>
+    <section class="bottom-grid">
+        <div class="info-card"><h3 class="heading">System Status</h3><div class="info-row"><span>Admin Account</span><strong class="status">Active</strong></div><div class="info-row"><span>Authentication</span><strong class="status">Protected</strong></div><div class="info-row"><span>Dashboard API</span><strong id="apiStatus">Checking...</strong></div></div>
+        <div class="info-card"><h3 class="heading">Quick Information</h3><div class="info-row"><span>Admin Name</span><strong id="quickName">Admin</strong></div><div class="info-row"><span>Email</span><strong id="quickEmail">--</strong></div><div class="info-row"><span>Account Role</span><strong class="status">Admin</strong></div></div>
+    </section>
+</section>
+
+<section class="page" id="carsPage">
+    <div class="toolbar"><div><h2 class="heading">🚘 Cars Management</h2><p class="small-note">Add, view, edit and remove vehicles.</p></div><button class="btn btn-primary" id="showAddCar">+ Add New Car</button></div>
+    <div class="info-card" id="carFormCard" hidden>
+        <h3 id="formTitle">Add New Car</h3>
+        <form id="carForm"><div class="form-grid">
+            <div class="field"><label>Car Name *</label><input id="CarName" required maxlength="100"></div>
+            <div class="field"><label>Brand *</label><input id="Brand" required maxlength="80"></div>
+            <div class="field"><label>Model Year *</label><input id="ModelYear" type="number" min="1900" max="2100" required></div>
+            <div class="field"><label>Daily Rate (Rs.) *</label><input id="DailyRate" type="number" min="1" required></div>
+            <div class="field"><label>Fuel Type</label><input id="FuelType" placeholder="Petrol / Diesel / Hybrid"></div>
+            <div class="field"><label>Transmission</label><input id="Transmission" placeholder="Automatic / Manual"></div>
+            <div class="field"><label>Seats</label><input id="Seats" type="number" min="1" max="100"></div>
+            <div class="field"><label>Category ID *</label><input id="CategoryID" type="number" min="1" required></div>
+            <div class="field full"><label>Car Image URL</label><input id="ImageURL" type="url" placeholder="https://example.com/car.jpg"></div>
+            <div class="field full"><label>Description</label><textarea id="Description" placeholder="Car details..."></textarea></div>
+            <div class="field"><label>Availability Status</label><select id="AvailabilityStatus"><option value="Available">Available</option><option value="Unavailable">Unavailable</option></select></div>
+        </div><div class="form-actions"><button class="btn btn-primary" type="submit" id="saveCarBtn">Save Car</button><button class="btn" type="button" id="cancelCarBtn">Cancel</button></div><p class="small-note">Fields marked * are required.</p></form>
+    </div>
+    <div class="info-card"><div class="toolbar"><h3>All Vehicles</h3><input class="search" id="carSearch" placeholder="Search cars or brands..."></div><div id="carsMessage" class="message">Loading cars...</div><div class="table-wrap" id="carsList"></div></div>
+</section>
+
+<section class="page" id="customersPage">
+    <div class="toolbar">
+        <div><h2 class="heading">👥 Customers Management</h2><p class="small-note">View customer accounts and booking history.</p></div>
+        <button class="btn btn-primary" id="refreshCustomersBtn">↻ Refresh Customers</button>
+    </div>
+    <div class="stats">
+        <div class="stat-card"><div class="stat-icon">👥</div><p>Total Customers</p><h2 id="customerTotal">0</h2></div>
+        <div class="stat-card"><div class="stat-icon">📅</div><p>Total Customer Bookings</p><h2 id="customerBookings">0</h2></div>
+    </div>
+    <div class="info-card">
+        <div class="toolbar"><h3>All Customers</h3><input class="search" id="customerSearch" placeholder="Search name, email or phone..."></div>
+        <div id="customersMessage" class="message">Open Customers to load customer records.</div>
+        <div class="table-wrap" id="customersList"></div>
+    </div>
+    <div class="info-card" id="customerDetailsCard" style="margin-top:20px" hidden>
+        <div class="toolbar"><h3>Customer Details</h3><button class="btn" id="closeCustomerDetails">Close</button></div>
+        <div id="customerDetails"></div>
+    </div>
+</section>
+
+<section class="page" id="bookingsPage">
+    <div class="toolbar"><div><h2 class="heading">📅 Booking Management</h2><p class="small-note">View and manage all customer reservations.</p></div><button class="btn btn-primary" id="refreshBookingsBtn">↻ Refresh Bookings</button></div>
+    <div class="stats">
+        <div class="stat-card"><div class="stat-icon">📅</div><p>Total Bookings</p><h2 id="bookingTotal">0</h2></div>
+        <div class="stat-card"><div class="stat-icon">⏳</div><p>Pending</p><h2 id="bookingPending">0</h2></div>
+        <div class="stat-card"><div class="stat-icon">✅</div><p>Confirmed</p><h2 id="bookingConfirmed">0</h2></div>
+        <div class="stat-card"><div class="stat-icon">❌</div><p>Cancelled</p><h2 id="bookingCancelled">0</h2></div>
+    </div>
+    <div class="info-card"><div class="toolbar"><h3>All Customer Bookings</h3><input class="search" id="bookingSearch" placeholder="Search customer, car or status..."></div><div id="bookingsMessage" class="message">Open Bookings to load reservations.</div><div class="table-wrap" id="bookingsList"></div></div>
+</section>
+
+<section class="page" id="paymentsPage">
+    <div class="toolbar"><div><h2 class="heading">💳 Payment Management</h2><p class="small-note">Create and manage customer payment records.</p></div><button class="btn btn-primary" id="refreshPaymentsBtn">↻ Refresh Payments</button></div>
+    <div class="stats">
+        <div class="stat-card"><div class="stat-icon">💳</div><p>Total Payments</p><h2 id="paymentTotal">0</h2></div>
+        <div class="stat-card"><div class="stat-icon">⏳</div><p>Pending Payments</p><h2 id="paymentPending">0</h2></div>
+        <div class="stat-card"><div class="stat-icon">✅</div><p>Paid Payments</p><h2 id="paymentPaid">0</h2></div>
+        <div class="stat-card"><div class="stat-icon">💰</div><p>Received Amount</p><h2 id="paymentRevenue">Rs. 0</h2></div>
+    </div>
+    <div class="info-card" style="margin-bottom:20px">
+        <h3 class="heading">+ Create Cash Payment</h3>
+        <form id="paymentForm"><div class="form-grid">
+            <div class="field"><label>Select Booking *</label><select id="paymentBooking" required><option value="">Loading bookings...</option></select></div>
+            <div class="field"><label>Payment Amount (Rs.) *</label><input type="number" id="paymentAmount" min="0" step="0.01" required readonly placeholder="Select a booking first"></div>
+            <div class="field"><label>Payment Method</label><input type="text" value="Cash" readonly></div>
+            <div class="field"><label>Payment Status</label><input type="text" value="Pending" readonly></div>
+        </div><div class="form-actions"><button class="btn btn-primary" type="submit" id="createPaymentBtn">Create Payment</button></div>
+        <p class="small-note">A payment record will be created as Pending. Mark it Paid only after receiving the actual payment.</p></form>
+    </div>
+    <div class="info-card"><div class="toolbar"><div><h3>All Payment Records</h3><p class="small-note">Search and update customer payments.</p></div><input class="search" id="paymentSearch" placeholder="Search customer, car or status..."></div><div id="paymentsMessage" class="message">Open Payments to load records.</div><div class="table-wrap" id="paymentsList"></div></div>
+</section>
+
+<section class="page" id="reviewsPage"><div class="info-card"><h2 class="heading">⭐ Reviews</h2><p class="small-note">Review management module will be connected next.</p></div></section>
+<section class="page" id="messagesPage"><div class="info-card"><h2 class="heading">✉️ Messages</h2><p class="small-note">Message management module will be connected next.</p></div></section>
+</main>
+</div>
+
+<script>
+'use strict';
+const API_BASE='http://localhost:5000/api';
+const token=localStorage.getItem('drivex-token');
+let currentUser=null,allCars=[],allBookings=[],allPayments=[],allCustomers=[],editingCarId=null;
+try{currentUser=JSON.parse(localStorage.getItem('drivex-user'))}catch(e){currentUser=null}
+if(!token||!currentUser)window.location.replace('login.html');
+if(currentUser&&currentUser.UserRole!=='Admin'){alert('Access denied! Admin only.');localStorage.removeItem('drivex-token');localStorage.removeItem('drivex-user');window.location.replace('login.html')}
+const $=id=>document.getElementById(id);
+function escapeHTML(value){return String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]))}
+function authHeaders(json=false){const headers={Authorization:`Bearer ${token}`};if(json)headers['Content-Type']='application/json';return headers}
+async function readResponse(response){const data=await response.json().catch(()=>({}));if(response.status===401||response.status===403){alert('Your session is invalid or access is denied. Please login again.');logout();throw new Error('Authentication required')}if(!response.ok)throw new Error(data.message||`Request failed (${response.status})`);return data}
+if(currentUser){$('adminName').textContent=currentUser.FullName||'DriveX Admin';$('welcomeName').textContent=currentUser.FullName||'Admin';$('quickName').textContent=currentUser.FullName||'Admin';$('quickEmail').textContent=currentUser.Email||'--'}
+
+const pageTitles={dashboard:['Admin Dashboard','Manage your DriveX rental business.'],cars:['Cars Management','Manage your vehicle inventory.'],customers:['Customers','Manage customer accounts.'],bookings:['Bookings','Manage rental bookings.'],payments:['Payments','Manage payment records.'],reviews:['Reviews','Manage customer reviews.'],messages:['Messages','Manage customer messages.']};
+function showPage(page){
+ document.querySelectorAll('.page').forEach(s=>s.classList.remove('active'));
+ document.querySelectorAll('.nav-item').forEach(b=>b.classList.remove('active'));
+ const target=$(page+'Page');if(!target)return;target.classList.add('active');
+ const nav=document.querySelector(`[data-page="${page}"]`);if(nav)nav.classList.add('active');
+ $('pageTitle').textContent=pageTitles[page][0];$('pageSubtitle').textContent=pageTitles[page][1];
+ if(page==='cars')loadCars();
+ if(page==='dashboard')loadDashboard();
+ if(page==='customers')loadCustomers();
+ if(page==='bookings')loadBookings();
+ if(page==='payments')loadPayments();
+}
+document.querySelectorAll('.nav-item').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.page)));
+
+async function loadDashboard(){
+ $('dashboardMessage').textContent='Loading dashboard statistics...';$('apiStatus').textContent='Checking...';
+ try{
+  const response=await fetch(`${API_BASE}/admin/dashboard`,{headers:authHeaders()});const data=await readResponse(response);const s=data.dashboard||data;
+  const fields=['TotalUsers','TotalCars','AvailableCars','TotalBookings','PendingBookings','ConfirmedBookings','TotalPayments','PendingPayments','TotalReviews','TotalMessages'];
+  const ids=['totalUsers','totalCars','availableCars','totalBookings','pendingBookings','confirmedBookings','totalPayments','pendingPayments','totalReviews','totalMessages'];
+  fields.forEach((f,i)=>$(ids[i]).textContent=Number(s[f]??0).toLocaleString());
+  $('totalRevenue').textContent='Rs. '+Number(s.TotalRevenue??0).toLocaleString();
+  $('dashboardMessage').textContent='Dashboard statistics loaded successfully!';$('apiStatus').textContent='Connected';$('apiStatus').style.color='var(--green)';
+ }catch(e){$('dashboardMessage').textContent='Error: '+e.message;$('apiStatus').textContent='Disconnected';$('apiStatus').style.color='var(--danger)'}
+}
+
+// CARS MANAGEMENT
+async function loadCars(){
+ $('carsMessage').textContent='Loading cars...';$('carsList').innerHTML='';
+ try{const r=await fetch(`${API_BASE}/cars`);const d=await readResponse(r);allCars=Array.isArray(d)?d:(d.cars||d.recordset||d.data||[]);if(!Array.isArray(allCars))throw new Error('Unexpected cars API response.');renderCars(allCars);$('carsMessage').textContent=`${allCars.length} vehicle(s) found.`}
+ catch(e){$('carsMessage').textContent='Unable to load cars: '+e.message}
+}
+function renderCars(cars){
+ if(!cars.length){$('carsList').innerHTML='<div class="empty">No cars found.</div>';return}
+ let h='<table><thead><tr><th>Image</th><th>ID</th><th>Car</th><th>Brand</th><th>Year</th><th>Daily Rate</th><th>Status</th><th>Actions</th></tr></thead><tbody>';
+ cars.forEach(c=>{const img=c.ImageURL?`<img class="car-thumb" src="${escapeHTML(c.ImageURL)}" alt="Car" onerror="this.style.display='none'">`:'—';h+=`<tr><td>${img}</td><td>${escapeHTML(c.CarID)}</td><td>${escapeHTML(c.CarName)}</td><td>${escapeHTML(c.Brand)}</td><td>${escapeHTML(c.ModelYear)}</td><td>Rs. ${Number(c.DailyRate||0).toLocaleString()}</td><td>${escapeHTML(c.AvailabilityStatus||'—')}</td><td><div class="actions"><button class="edit-btn" data-edit="${escapeHTML(c.CarID)}">Edit</button><button class="delete-btn" data-delete="${escapeHTML(c.CarID)}">Delete</button></div></td></tr>`});
+ $('carsList').innerHTML=h+'</tbody></table>';
+}
+$('carSearch').addEventListener('input',e=>{const q=e.target.value.toLowerCase().trim();renderCars(allCars.filter(c=>[c.CarName,c.Brand,c.ModelYear,c.AvailabilityStatus].some(v=>String(v??'').toLowerCase().includes(q))))});
+function openCarForm(car=null){
+ $('carFormCard').hidden=false;$('carForm').reset();editingCarId=car?car.CarID:null;$('formTitle').textContent=car?'Edit Car':'Add New Car';$('saveCarBtn').textContent=car?'Update Car':'Save Car';
+ if(car)['CarName','Brand','ModelYear','DailyRate','FuelType','Transmission','Seats','CategoryID','ImageURL','Description','AvailabilityStatus'].forEach(k=>{if($(k))$(k).value=car[k]??''});
+ $('carFormCard').scrollIntoView({behavior:'smooth',block:'start'});
+}
+function closeCarForm(){$('carFormCard').hidden=true;$('carForm').reset();editingCarId=null;$('saveCarBtn').textContent='Save Car'}
+$('showAddCar').addEventListener('click',()=>openCarForm());$('cancelCarBtn').addEventListener('click',closeCarForm);
+$('carForm').addEventListener('submit',async e=>{
+ e.preventDefault();const car={CarName:$('CarName').value.trim(),Brand:$('Brand').value.trim(),ModelYear:Number($('ModelYear').value),DailyRate:Number($('DailyRate').value),FuelType:$('FuelType').value.trim(),Transmission:$('Transmission').value.trim(),Seats:$('Seats').value?Number($('Seats').value):null,CategoryID:Number($('CategoryID').value),ImageURL:$('ImageURL').value.trim(),Description:$('Description').value.trim(),AvailabilityStatus:$('AvailabilityStatus').value};
+ if(!car.CarName||!car.Brand||!car.CategoryID||!car.ModelYear||!car.DailyRate){alert('Please fill all required fields.');return}
+ const editing=editingCarId!==null,url=editing?`${API_BASE}/cars/${encodeURIComponent(editingCarId)}`:`${API_BASE}/cars`;
+ $('saveCarBtn').disabled=true;$('saveCarBtn').textContent=editing?'Updating...':'Saving...';
+ try{const r=await fetch(url,{method:editing?'PUT':'POST',headers:authHeaders(true),body:JSON.stringify(car)});await readResponse(r);alert(editing?'Car updated successfully!':'Car added successfully!');closeCarForm();await loadCars();await loadDashboard()}
+ catch(e){alert('Error: '+e.message)}finally{$('saveCarBtn').disabled=false;if(editingCarId===null)$('saveCarBtn').textContent='Save Car'}
+});
+$('carsList').addEventListener('click',async e=>{
+ const eb=e.target.closest('[data-edit]'),db=e.target.closest('[data-delete]');
+ if(eb){const car=allCars.find(x=>String(x.CarID)===String(eb.dataset.edit));if(car)openCarForm(car)}
+ if(db){const id=db.dataset.delete;if(!confirm('Are you sure you want to delete this car?'))return;try{const r=await fetch(`${API_BASE}/cars/${encodeURIComponent(id)}`,{method:'DELETE',headers:authHeaders()});await readResponse(r);alert('Car deleted successfully!');await loadCars();await loadDashboard()}catch(err){alert('Delete failed: '+err.message)}}
+});
+
+// CUSTOMER MANAGEMENT
+async function loadCustomers(){
+ $('customersMessage').textContent='Loading customers...';$('customersList').innerHTML='';
+ try{
+  const response=await fetch(`${API_BASE}/customers`,{headers:authHeaders()});
+  const data=await readResponse(response);
+  allCustomers=Array.isArray(data)?data:(data.customers||data.data||data.recordset||[]);
+  if(!Array.isArray(allCustomers))throw new Error('Invalid customers API response.');
+  renderCustomers(allCustomers);
+  $('customerTotal').textContent=allCustomers.length;
+  $('customerBookings').textContent=allCustomers.reduce((sum,c)=>sum+Number(c.TotalBookings||0),0);
+  $('customersMessage').textContent=`${allCustomers.length} customer(s) found.`;
+ }catch(e){$('customersMessage').textContent='Unable to load customers: '+e.message}
+}
+function renderCustomers(customers){
+ if(!customers.length){$('customersList').innerHTML='<div class="empty">No customers found.</div>';return}
+ let h='<table><thead><tr><th>ID</th><th>Full Name</th><th>Email</th><th>Phone</th><th>Total Bookings</th><th>Action</th></tr></thead><tbody>';
+ customers.forEach(c=>{
+  h+=`<tr><td>#${escapeHTML(c.UserID)}</td><td>${escapeHTML(c.FullName)}</td><td>${escapeHTML(c.Email)}</td><td>${escapeHTML(c.Phone||'Not Provided')}</td><td>${Number(c.TotalBookings||0)}</td><td><button class="edit-btn" data-customer-view="${escapeHTML(c.UserID)}">View Details</button></td></tr>`;
+ });
+ $('customersList').innerHTML=h+'</tbody></table>';
+}
+$('customerSearch').addEventListener('input',e=>{
+ const q=e.target.value.toLowerCase().trim();
+ renderCustomers(allCustomers.filter(c=>[c.UserID,c.FullName,c.Email,c.Phone].some(v=>String(v??'').toLowerCase().includes(q))));
+});
+async function viewCustomerDetails(id){
+ $('customerDetailsCard').hidden=false;
+ $('customerDetails').innerHTML='<p class="message">Loading customer details...</p>';
+ try{
+  const response=await fetch(`${API_BASE}/customers/${encodeURIComponent(id)}`,{headers:authHeaders()});
+  const data=await readResponse(response),c=data.customer||data;
+  $('customerDetails').innerHTML=`
+   <div class="info-row"><span>Customer ID</span><strong>#${escapeHTML(c.UserID)}</strong></div>
+   <div class="info-row"><span>Full Name</span><strong>${escapeHTML(c.FullName)}</strong></div>
+   <div class="info-row"><span>Email</span><strong>${escapeHTML(c.Email)}</strong></div>
+   <div class="info-row"><span>Phone</span><strong>${escapeHTML(c.Phone||'Not Provided')}</strong></div>
+   <div class="info-row"><span>Total Bookings</span><strong>${Number(c.TotalBookings||0)}</strong></div>
+   <div class="info-row"><span>Account Role</span><strong>${escapeHTML(c.UserRole||'Customer')}</strong></div>`;
+  $('customerDetailsCard').scrollIntoView({behavior:'smooth',block:'start'});
+ }catch(e){$('customerDetails').innerHTML=`<p class="message">Error: ${escapeHTML(e.message)}</p>`}
+}
+$('customersList').addEventListener('click',e=>{
+ const button=e.target.closest('[data-customer-view]');
+ if(button)viewCustomerDetails(button.dataset.customerView);
+});
+$('refreshCustomersBtn').addEventListener('click',loadCustomers);
+$('closeCustomerDetails').addEventListener('click',()=>{$('customerDetailsCard').hidden=true});
+
+// BOOKING MANAGEMENT
+async function loadBookings(){
+ $('bookingsMessage').textContent='Loading bookings...';$('bookingsList').innerHTML='';
+ try{const r=await fetch(`${API_BASE}/bookings`,{headers:authHeaders()});const d=await readResponse(r);allBookings=Array.isArray(d)?d:(d.bookings||d.data||d.recordset||[]);if(!Array.isArray(allBookings))throw new Error('Invalid bookings API response.');updateBookingStats();renderBookings(allBookings);$('bookingsMessage').textContent=`${allBookings.length} booking(s) found.`}
+ catch(e){$('bookingsMessage').textContent='Unable to load bookings: '+e.message}
+}
+function updateBookingStats(){
+ $('bookingTotal').textContent=allBookings.length;
+ $('bookingPending').textContent=allBookings.filter(b=>String(b.BookingStatus||'').toLowerCase()==='pending').length;
+ $('bookingConfirmed').textContent=allBookings.filter(b=>String(b.BookingStatus||'').toLowerCase()==='confirmed').length;
+ $('bookingCancelled').textContent=allBookings.filter(b=>String(b.BookingStatus||'').toLowerCase()==='cancelled').length;
+}
+function formatBookingDate(v){if(!v)return'—';const d=new Date(v);return Number.isNaN(d.getTime())?'—':d.toLocaleDateString()}
+function renderBookings(bookings){
+ if(!bookings.length){$('bookingsList').innerHTML='<div class="empty">No bookings found.</div>';return}
+ let h='<table><thead><tr><th>Booking ID</th><th>Customer</th><th>Car</th><th>Pickup Date</th><th>Return Date</th><th>Amount</th><th>Status</th><th>Actions</th></tr></thead><tbody>';
+ bookings.forEach(b=>{
+  const id=b.BookingID,customer=b.FullName||b.CustomerName||b.UserName||'Customer',car=b.CarName||b.VehicleName||'Car';
+  const amount=Number(b.TotalAmount??b.TotalPrice??b.TotalCost??b.Amount??0),status=b.BookingStatus||'Pending',s=String(status).toLowerCase();
+  const cls=s==='confirmed'?'status-confirmed':s==='cancelled'?'status-cancelled':s==='completed'?'status-completed':'status-pending';
+  let actions='—';if(s==='pending')actions=`<button class="edit-btn" data-booking-action="Confirmed" data-booking-id="${escapeHTML(id)}">Confirm</button><button class="delete-btn" data-booking-action="Cancelled" data-booking-id="${escapeHTML(id)}">Cancel</button>`;
+  else if(s==='confirmed')actions=`<button class="edit-btn" data-booking-action="Completed" data-booking-id="${escapeHTML(id)}">Complete</button><button class="delete-btn" data-booking-action="Cancelled" data-booking-id="${escapeHTML(id)}">Cancel</button>`;
+  h+=`<tr><td>#${escapeHTML(id)}</td><td>${escapeHTML(customer)}</td><td>${escapeHTML(car)}</td><td>${formatBookingDate(b.PickupDate)}</td><td>${formatBookingDate(b.ReturnDate)}</td><td>Rs. ${amount.toLocaleString()}</td><td><span class="status-badge ${cls}">${escapeHTML(status)}</span></td><td><div class="actions">${actions}</div></td></tr>`;
+ });$('bookingsList').innerHTML=h+'</tbody></table>';
+}
+async function updateBookingStatus(id,status){
+ if(!confirm(`Are you sure you want to mark booking #${id} as ${status}?`))return;
+ try{const r=await fetch(`${API_BASE}/bookings/${encodeURIComponent(id)}`,{method:'PUT',headers:authHeaders(true),body:JSON.stringify({BookingStatus:status})});const d=await readResponse(r);alert(d.message||`Booking ${status} successfully!`);await loadBookings();await loadDashboard()}
+ catch(e){alert('Booking update failed: '+e.message)}
+}
+$('bookingsList').addEventListener('click',e=>{const b=e.target.closest('[data-booking-action]');if(b)updateBookingStatus(b.dataset.bookingId,b.dataset.bookingAction)});
+$('bookingSearch').addEventListener('input',e=>{const q=e.target.value.toLowerCase().trim();renderBookings(allBookings.filter(b=>[b.BookingID,b.FullName,b.CustomerName,b.UserName,b.CarName,b.BookingStatus].join(' ').toLowerCase().includes(q)))});
+$('refreshBookingsBtn').addEventListener('click',loadBookings);
+
+// PAYMENT MANAGEMENT
+async function loadPayments(){
+ $('paymentsMessage').textContent='Loading payments...';$('paymentsList').innerHTML='';
+ try{
+  const [bookingResponse,paymentResponse]=await Promise.all([
+   fetch(`${API_BASE}/bookings`,{headers:authHeaders()}),
+   fetch(`${API_BASE}/payments`,{headers:authHeaders()})
+  ]);
+  const bookingData=await readResponse(bookingResponse),paymentData=await readResponse(paymentResponse);
+  allBookings=Array.isArray(bookingData)?bookingData:(bookingData.bookings||bookingData.data||bookingData.recordset||[]);
+  allPayments=Array.isArray(paymentData)?paymentData:(paymentData.payments||paymentData.data||paymentData.recordset||[]);
+  if(!Array.isArray(allBookings)||!Array.isArray(allPayments))throw new Error('Invalid API response.');
+  updatePaymentStats();renderPayments(allPayments);populatePaymentBookings();
+  $('paymentsMessage').textContent=`${allPayments.length} payment record(s) found.`;
+ }catch(e){$('paymentsMessage').textContent='Unable to load payments: '+e.message}
+}
+function updatePaymentStats(){
+ const pending=allPayments.filter(p=>String(p.PaymentStatus||'').toLowerCase()==='pending').length;
+ const paidList=allPayments.filter(p=>String(p.PaymentStatus||'').toLowerCase()==='paid');
+ $('paymentTotal').textContent=allPayments.length;$('paymentPending').textContent=pending;$('paymentPaid').textContent=paidList.length;
+ $('paymentRevenue').textContent='Rs. '+paidList.reduce((sum,p)=>sum+Number(p.Amount||0),0).toLocaleString();
+}
+function populatePaymentBookings(){
+ const select=$('paymentBooking'),existing=allPayments.map(p=>String(p.BookingID));
+ const eligible=allBookings.filter(b=>['confirmed','completed'].includes(String(b.BookingStatus||'').toLowerCase())&&!existing.includes(String(b.BookingID)));
+ select.innerHTML='<option value="">Select a booking</option>';
+ eligible.forEach(b=>{
+  const amount=Number(b.TotalAmount??b.TotalPrice??b.TotalCost??b.Amount??0),customer=b.FullName||b.CustomerName||b.UserName||'Customer',car=b.CarName||b.VehicleName||'Car';
+  const option=document.createElement('option');option.value=b.BookingID;option.dataset.amount=amount;
+  option.textContent=`#${b.BookingID} | ${customer} | ${car} | Rs. ${amount.toLocaleString()}`;select.appendChild(option);
+ });
+ if(!eligible.length)select.innerHTML='<option value="">No eligible bookings available</option>';
+ $('paymentAmount').value='';
+}
+$('paymentBooking').addEventListener('change',()=>{
+ const option=$('paymentBooking').selectedOptions[0];$('paymentAmount').value=option&&option.dataset.amount!==undefined?option.dataset.amount:'';
+});
+$('paymentForm').addEventListener('submit',async e=>{
+ e.preventDefault();const bookingID=$('paymentBooking').value,amount=Number($('paymentAmount').value);
+ if(!bookingID||!Number.isFinite(amount)||amount<0){alert('Please select a valid booking.');return}
+ if(!confirm(`Create a Pending Cash Payment for Booking #${bookingID}?`))return;
+ const button=$('createPaymentBtn');button.disabled=true;button.textContent='Creating...';
+ try{const r=await fetch(`${API_BASE}/payments`,{method:'POST',headers:authHeaders(true),body:JSON.stringify({BookingID:Number(bookingID),Amount:amount})});const d=await readResponse(r);alert(d.message||'Payment record created successfully!');$('paymentForm').reset();await loadPayments();await loadDashboard()}
+ catch(err){alert('Payment creation failed: '+err.message)}
+ finally{button.disabled=false;button.textContent='Create Payment'}
+});
+function renderPayments(payments){
+ if(!payments.length){$('paymentsList').innerHTML='<div class="empty">No payment records found.</div>';return}
+ let h='<table><thead><tr><th>Payment ID</th><th>Booking ID</th><th>Customer</th><th>Car</th><th>Amount</th><th>Method</th><th>Status</th><th>Actions</th></tr></thead><tbody>';
+ payments.forEach(p=>{
+  const id=p.PaymentID,status=p.PaymentStatus||'Pending',s=String(status).toLowerCase(),cls=s==='paid'?'status-confirmed':'status-pending';
+  let actions=s==='pending'?`<button class="edit-btn" data-payment-action="Paid" data-payment-id="${escapeHTML(id)}">Mark Paid</button>`:`<button class="btn" data-payment-action="Pending" data-payment-id="${escapeHTML(id)}">Mark Pending</button>`;
+  actions+=`<button class="delete-btn" data-payment-delete="${escapeHTML(id)}">Delete</button>`;
+  h+=`<tr><td>#${escapeHTML(id)}</td><td>#${escapeHTML(p.BookingID)}</td><td>${escapeHTML(p.FullName||'Customer')}</td><td>${escapeHTML(p.CarName||'Car')}</td><td>Rs. ${Number(p.Amount||0).toLocaleString()}</td><td>${escapeHTML(p.PaymentMethod||'Cash')}</td><td><span class="status-badge ${cls}">${escapeHTML(status)}</span></td><td><div class="actions">${actions}</div></td></tr>`;
+ });$('paymentsList').innerHTML=h+'</tbody></table>';
+}
+async function updatePaymentStatus(id,status){
+ const promptText=status==='Paid'?'Confirm that you have actually received this payment?':'Change this payment status back to Pending?';
+ if(!confirm(promptText))return;
+ try{const r=await fetch(`${API_BASE}/payments/${encodeURIComponent(id)}`,{method:'PUT',headers:authHeaders(true),body:JSON.stringify({PaymentStatus:status})});const d=await readResponse(r);alert(d.message||'Payment status updated successfully!');await loadPayments();await loadDashboard()}
+ catch(e){alert('Payment update failed: '+e.message)}
+}
+async function deletePayment(id){
+ if(!confirm(`Are you sure you want to delete Payment #${id}?`))return;
+ try{const r=await fetch(`${API_BASE}/payments/${encodeURIComponent(id)}`,{method:'DELETE',headers:authHeaders()});const d=await readResponse(r);alert(d.message||'Payment deleted successfully!');await loadPayments();await loadDashboard()}
+ catch(e){alert('Payment deletion failed: '+e.message)}
+}
+$('paymentsList').addEventListener('click',e=>{
+ const statusButton=e.target.closest('[data-payment-action]'),deleteButton=e.target.closest('[data-payment-delete]');
+ if(statusButton)updatePaymentStatus(statusButton.dataset.paymentId,statusButton.dataset.paymentAction);
+ if(deleteButton)deletePayment(deleteButton.dataset.paymentDelete);
+});
+$('paymentSearch').addEventListener('input',e=>{
+ const q=e.target.value.toLowerCase().trim();
+ renderPayments(allPayments.filter(p=>[p.PaymentID,p.BookingID,p.FullName,p.CarName,p.PaymentMethod,p.PaymentStatus,p.Amount].join(' ').toLowerCase().includes(q)));
+});
+$('refreshPaymentsBtn').addEventListener('click',loadPayments);
+
+// THEME AND REFRESH
+function toggleTheme(){document.body.classList.toggle('light');localStorage.setItem('drivex-theme',document.body.classList.contains('light')?'light':'dark')}
+$('themeBtn').addEventListener('click',toggleTheme);
+if(localStorage.getItem('drivex-theme')==='light')document.body.classList.add('light');
+$('refreshBtn').addEventListener('click',()=>{
+ const active=document.querySelector('.page.active');
+ if(active?.id==='carsPage')loadCars();
+ else if(active?.id==='dashboardPage')loadDashboard();
+ else if(active?.id==='customersPage')loadCustomers();
+ else if(active?.id==='bookingsPage')loadBookings();
+ else if(active?.id==='paymentsPage')loadPayments();
+});
+function logout(){localStorage.removeItem('drivex-token');localStorage.removeItem('drivex-user');window.location.href='login.html'}
+$('logoutBtn').addEventListener('click',logout);
+loadDashboard();
+</script>
+</body>
+</html>
+'''
+
+path = Path("/mnt/data/admin-dashboard.html")
+path.write_text(html, encoding="utf-8")
+print(f"Created: {path.name} ({len(html):,} characters)")
